@@ -1,10 +1,7 @@
 using NetCord;
 using NetCord.Rest;
 using NetCord.Services.ApplicationCommands;
-using NetCord.Services;
 using PurpleKirbyBot.Attributes;
-using PurpleKirbyBot.Database;
-using PurpleKirbyBot.Models;
 using PurpleKirbyBot.Services;
 
 namespace PurpleKirbyBot.Modules
@@ -40,12 +37,16 @@ namespace PurpleKirbyBot.Modules
         public async Task SendStarsCommand(User receiver, int amount)
         {
             var sender = Context.User;
+            var senderName = sender.GlobalName ?? sender.Username;
+            var receiverName = receiver.GlobalName ?? receiver.Username;
+
             try
             {
                 await _currencyService.SendStars(sender.Id, receiver.Id, amount);
+
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
                 {
-                    Content = $"{sender.Username} enviou {amount} estrelas para {receiver.Username}! :star:"
+                    Content = $"{senderName} enviou {amount} estrelas para {receiverName}! :star:"
                 }));
             }
             catch (Exception ex)
@@ -54,6 +55,20 @@ namespace PurpleKirbyBot.Modules
                 {
                     Content = $"Erro ao enviar estrelas: {ex.Message}"
                 }));
+                return;
+            }
+
+            try
+            {
+                var dmChannel = await receiver.GetDMChannelAsync();
+                await dmChannel.SendMessageAsync(new MessageProperties
+                {
+                    Content = $"Você recebeu {amount} estrelas de {senderName}. :star:"
+                });
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine($"Não foi possível enviar DM para {receiverName}.\n{ex.Message}");
             }
         }
         
@@ -61,10 +76,11 @@ namespace PurpleKirbyBot.Modules
         public async Task GetStars(User? user = null)
         {
             user ??= Context.User;
+            var name = user.GlobalName ?? user.Username;
             var starsCount = await _currencyService.GetUserStars(user.Id);
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"{user.Username} tem {starsCount} estrelas! :star:"
+                Content = $"{name} tem {starsCount} estrelas! :star:"
             }));
         }
 
@@ -76,7 +92,7 @@ namespace PurpleKirbyBot.Modules
             await _currencyService.SetUserStars(user.Id, amount);
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"{amount} estrelas foram definidas para {user.Username}! :star:"
+                Content = $"As estrelas foram definidas para {amount}! :star:"
             }));
         }
         
@@ -90,7 +106,7 @@ namespace PurpleKirbyBot.Modules
 
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"{amount} estrelas foram adicionadas a {user.Username}! :star:"
+                Content = $"{amount} estrelas foram adicionadas. :star:"
             }));
         }
 
@@ -104,7 +120,7 @@ namespace PurpleKirbyBot.Modules
         
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"{amount} estrelas foram removidas de {user.Username}."
+                Content = $"{amount} estrelas foram removidas."
             }));
         }
     }
