@@ -1,63 +1,22 @@
 using NetCord;
 using NetCord.Rest;
 using NetCord.Services.ApplicationCommands;
-using NetCord.Services;
+using PurpleKirbyBot.Services;
 
 namespace PurpleKirbyBot.Modules
 {
     [SlashCommand("user", "Get information about a user.")]
-    public class UserInfoModule : ApplicationCommandModule<ApplicationCommandContext>
+    public class UserInfoModule(UserInfoService userInfoService) : ApplicationCommandModule<ApplicationCommandContext>
     {
         [SubSlashCommand("info", "Get information about a user.")]
-        public async Task UserInfo(User? user = null)
+        public async Task SlashUserInfo(User? user = null)
         {
             user ??= Context.User;
-            var botUser = Context.Client.Cache.User;
-            var embed = new EmbedProperties()
-            {
-                Title = $"Informações do usuário {user.Username}",
-                Timestamp = DateTimeOffset.UtcNow,
-                Color = new(0xB036FF),
-                Footer = new()
-                {
-                    Text = "Purple Kirby Bot",
-                    IconUrl = botUser.GetAvatarUrl().ToString() ?? botUser.DefaultAvatarUrl.ToString(),
-                },
-                Thumbnail = user.GetAvatarUrl().ToString() ?? user.DefaultAvatarUrl.ToString(),
-                Fields =
-                [
-                    new()
-                    {
-                        Name = "Nome Global:",
-                        Value = user.GlobalName ?? "Não definido",
-                    },
-                    new()
-                    {
-                        Name = "Nome de usuário:",
-                        Value = user.Username,
-                    },
-                    new()
-                    {
-                        Name = "ID:",
-                        Value = user.Id.ToString(),
-                    },
-                    new()
-                    {
-                        Name = "Local:",
-                        Value = user.Locale?.ToString() ?? "Não definido",
-                    },
-                    new()
-                    {
-                        Name = "Conta criada em:",
-                        Value = user.CreatedAt.ToString("f"),
-                    },
-                ],
-            };
+            var embed = await userInfoService.GetUserInfoEmbed(user, Context);
 
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Embeds = [embed],
-                Flags = MessageFlags.Ephemeral
+                Embeds = [embed]
             }));
         }
         
@@ -67,8 +26,7 @@ namespace PurpleKirbyBot.Modules
             user ??= Context.User;
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"{user.GetAvatarUrl()}",
-                Flags = MessageFlags.Ephemeral
+                Content = $"{user.GetAvatarUrl()}"
             }));
         }
     }
