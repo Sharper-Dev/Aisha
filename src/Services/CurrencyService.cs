@@ -1,6 +1,4 @@
-using Microsoft.EntityFrameworkCore;
 using PurpleKirbyBot.Database;
-using PurpleKirbyBot.Models;
 
 namespace PurpleKirbyBot.Services
 {

@@ -12,6 +12,7 @@ namespace PurpleKirbyBot.Modules
         public async Task SlashUserInfo(User? user = null)
         {
             user ??= Context.User;
+            
             var embed = await userInfoService.GetUserInfoEmbed(user, Context);
 
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
@@ -21,7 +22,7 @@ namespace PurpleKirbyBot.Modules
         }
         
         [SubSlashCommand("avatar", "Get the avatar of a user.")]
-        public async Task UserAvatar(User? user = null)
+        public async Task SlashUserAvatar(User? user = null)
         {
             user ??= Context.User;
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties

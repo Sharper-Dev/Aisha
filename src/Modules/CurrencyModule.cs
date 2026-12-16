@@ -21,7 +21,7 @@ namespace PurpleKirbyBot.Modules
             {
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
                 {
-                    Content = $"Você já reivindicou suas estrelas diárias nas últimas 24 horas. Você poderá reivindicá-las novamente em {(lastDailyClaimed.AddHours(24) - now).ToString(@"hh\:mm\:ss")} horas."
+                    Content = $"Você já reivindicou suas estrelas diárias nas últimas 24 horas.\nVocê poderá reivindicá-las novamente em {(lastDailyClaimed.AddHours(24) - now).ToString(@"hh\:mm\:ss")} horas."
                 }));
                 return;
             }
@@ -42,6 +42,7 @@ namespace PurpleKirbyBot.Modules
 
             try
             {
+                if (receiver.IsBot) throw new InvalidOperationException("You cannot send stars to a bot.");
                 await _currencyService.SendStars(sender.Id, receiver.Id, amount);
 
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties

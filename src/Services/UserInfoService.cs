@@ -36,9 +36,11 @@ namespace PurpleKirbyBot.Services
 
         public async Task<EmbedProperties> GetUserInfoEmbed(User user, ApplicationCommandContext context)
         {
-            var botUser = context.Client.Cache.User;
+            var botUser = context.Client.Cache.User ?? await context.Client.Rest.GetCurrentUserAsync();
             var userInfo = await GetOrCreateUserInfoAsync(user.Id);
             var currency = userInfo.Stars;
+            var userAvatar = user.GetAvatarUrl() ?? user.DefaultAvatarUrl;
+            var botAvatar = botUser.GetAvatarUrl() ?? botUser.DefaultAvatarUrl;
             
             return new EmbedProperties()
             {
@@ -48,9 +50,9 @@ namespace PurpleKirbyBot.Services
                 Footer = new()
                 {
                     Text = "Purple Kirby Bot",
-                    IconUrl = botUser.GetAvatarUrl().ToString() ?? botUser.DefaultAvatarUrl.ToString(),
+                    IconUrl = botAvatar.ToString() ?? botAvatar.ToString(),
                 },
-                Thumbnail = user.GetAvatarUrl().ToString() ?? user.DefaultAvatarUrl.ToString(),
+                Thumbnail = userAvatar.ToString(),
                 Fields =
                 [
                     new()

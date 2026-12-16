@@ -4,12 +4,12 @@ using NetCord.Hosting.Gateway;
 
 namespace PurpleKirbyBot.Handlers
 {
-    public class MessageCreateHandler(ILogger<MessageCreateHandler> logger) : IMessageCreateGatewayHandler
-    {
-        public ValueTask HandleAsync(Message message)
-        {
-            // logger.LogInformation("Message received: {Message}", message.Content);
-            return default;
-        }
-    }
+    // public class MessageCreateHandler(ILogger<MessageCreateHandler> logger) : IMessageCreateGatewayHandler
+    // {
+    //     public ValueTask HandleAsync(Message message)
+    //     {
+    //         // logger.LogInformation("Message received: {Message}", message.Content);
+    //         return default;
+    //     }
+    // }
 }
