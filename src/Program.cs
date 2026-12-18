@@ -2,33 +2,43 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.EntityFrameworkCore;
+
 using PurpleKirbyBot.Database;
 using PurpleKirbyBot.Services;
-using NetCord;
+
 using NetCord.Gateway;
 using NetCord.Hosting.Gateway;
 using NetCord.Hosting.Services;
 using NetCord.Hosting.Services.ApplicationCommands;
-using NetCord.Rest;
+
+using Google.GenAI;
+using Google.GenAI.Types;
 
 var builder = Host.CreateApplicationBuilder(args);
 
+var token = builder.Configuration["Discord:Token"] ?? throw new InvalidOperationException("Please set up a Discord token.");
+var geminiKey = builder.Configuration["Gemini:Key"] ?? throw new InvalidOperationException("Please set up a Gemini key.");
+
+var geminiClient = new Client(apiKey: geminiKey);
 var connectionString = "Data Source=PurpleKirbyBot.db";
 
-var token = builder.Configuration["Discord:Token"] ?? throw new InvalidOperationException("No token.");
 builder.Services.AddDiscordGateway(options =>
 {
     options.Token = token;
     options.Intents = GatewayIntents.Guilds | GatewayIntents.GuildMessages | GatewayIntents.MessageContent;
 });
+
 builder.Services.AddApplicationCommands();
 builder.Services.AddGatewayHandlers(typeof(Program).Assembly);
 builder.Services.AddDbContext<BotDatabase>(options =>
 {
     options.UseSqlite(connectionString);
 });
+builder.Services.AddSingleton(geminiClient);
 builder.Services.AddScoped<CurrencyService>();
 builder.Services.AddScoped<UserInfoService>();
+builder.Services.AddScoped<GeminiService>();
+
 var host = builder.Build();
 using (var scope = host.Services.CreateScope())
 {
