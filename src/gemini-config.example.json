@@ -1,0 +1,9 @@
+{
+  "Model": "gemini-3.5-flash-lite",
+  "Temperature": 0.7,
+  "MessageContextSize": 10,
+  "MaxOutputTokens": 1024,
+  "SystemInstruction": [
+    "Your settings here."
+  ]
+}
