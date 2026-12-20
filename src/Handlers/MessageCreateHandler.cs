@@ -13,12 +13,23 @@ namespace PurpleKirbyBot.Handlers
             if (message.Author.IsBot) return;
 
             string thisBotMention = "<@" + client.Cache.User?.Id + ">";
-            if (message.Content.Contains(thisBotMention))
+            var isReplyToBot = message.ReferencedMessage?.Author.Id == client.Cache.User?.Id;
+            
+            if (message.Content.Contains(thisBotMention) || isReplyToBot)
             {
                 var channel = message.Channel ?? null;
                 if (channel == null) return;
                 await channel.TriggerTypingAsync();
-                var prompt = await geminiService.GeneratePrompt(channel, message.Author, message.Content);
+                var filteredContent = message.Content.Replace(thisBotMention, "Purple Kirby");
+                string repliedMessage = message.ReferencedMessage?.Content ?? "";
+
+                string initialPrompt = "";
+                if (repliedMessage != "")
+                {
+                    initialPrompt += $"USER REPLIED: {repliedMessage}\n\nWITH THE FOLLOWING CONTENT:\n\n";
+                }
+                initialPrompt += filteredContent;
+                var prompt = await geminiService.GeneratePrompt(channel, message.Author, initialPrompt);
                 await channel.SendMessageAsync(await geminiService.GenerateResponse(prompt));
             }
             return;
