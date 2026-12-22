@@ -2,7 +2,7 @@ using NetCord.Rest;
 using NetCord.Services.ApplicationCommands;
 using Microsoft.Data.Sqlite;
 
-namespace PurpleKirbyBot.Modules
+namespace BotCore.Modules
 {
     [SlashCommand("bot", "About bot commands.")]
     public class BotInfoModule : ApplicationCommandModule<ApplicationCommandContext>
@@ -22,7 +22,7 @@ namespace PurpleKirbyBot.Modules
             var botUser = Context.Client.Cache.User ?? await Context.Client.Rest.GetCurrentUserAsync();
             var botAvatar = botUser.GetAvatarUrl() ?? botUser.DefaultAvatarUrl;
 
-            var builder = new SqliteConnectionStringBuilder("Data Source=PurpleKirbyBot.db");
+            var builder = new SqliteConnectionStringBuilder("Data Source=BotDb.db");
             var pathDb = Path.GetFullPath(builder.DataSource);
             var fileInfo = new FileInfo(pathDb);
 

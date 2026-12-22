@@ -2,9 +2,9 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
 
-using PurpleKirbyBot.Database;
-using PurpleKirbyBot.Services;
-using PurpleKirbyBot.Configuration;
+using BotCore.Database;
+using BotCore.Services;
+using BotCore.Configuration;
 
 using NetCord.Gateway;
 using NetCord.Hosting.Gateway;
@@ -21,7 +21,7 @@ var geminiKey = builder.Configuration["Gemini:Key"] ?? throw new InvalidOperatio
 var geminiClient = new Client(apiKey: geminiKey);
 var geminiConfig = GeminiConfigLoader.Load(AppContext.BaseDirectory);
 
-var connectionString = "Data Source=PurpleKirbyBot.db";
+var connectionString = "Data Source=BotDb.db";
 
 builder.Services.AddDiscordGateway(options =>
 {

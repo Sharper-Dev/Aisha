@@ -1,9 +1,9 @@
 using Google.GenAI;
 using NetCord;
 using NetCord.Rest;
-using PurpleKirbyBot.Configuration;
+using BotCore.Configuration;
 
-namespace PurpleKirbyBot.Services
+namespace BotCore.Services
 {
     public class GeminiService(Client client, GeminiConfig config)
     {

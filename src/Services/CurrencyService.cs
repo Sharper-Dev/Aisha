@@ -1,13 +1,13 @@
-using PurpleKirbyBot.Database;
+using BotCore.Database;
 
-namespace PurpleKirbyBot.Services
+namespace BotCore.Services
 {
     public class CurrencyService(BotDatabase _db, UserInfoService _userInfoService)
     {
-        public async Task SetUserStars(ulong userId, int starsCount)
+        public async Task SetUserCurrency(ulong userId, int currencyCount)
         {
             var userInfo = await _userInfoService.GetOrCreateUserInfoAsync(userId);
-            userInfo.Stars = starsCount;
+            userInfo.Currency = currencyCount;
             await _db.SaveChangesAsync();
         }
 
@@ -28,13 +28,13 @@ namespace PurpleKirbyBot.Services
         public async Task<int> GiveDailyReward(ulong userId)
         {
             var userInfo = await _userInfoService.GetOrCreateUserInfoAsync(userId);
-            userInfo.Stars += 1000;
+            userInfo.Currency += 1000;
             userInfo.LastDailyClaimed = DateTime.UtcNow;
             await _db.SaveChangesAsync();
-            return userInfo.Stars;
+            return userInfo.Currency;
         }
 
-        public async Task SendStars(ulong senderId, ulong receiverId, int amount)
+        public async Task SendCurrency(ulong senderId, ulong receiverId, int amount)
         {
             if (amount <= 0)
             {
@@ -47,20 +47,20 @@ namespace PurpleKirbyBot.Services
             
             var sender = await _userInfoService.GetOrCreateUserInfoAsync(senderId);
             var receiver = await _userInfoService.GetOrCreateUserInfoAsync(receiverId);
-            if (sender.Stars < amount)
+            if (sender.Currency < amount)
             {
-                throw new InvalidOperationException("Sender does not have enough stars.");
+                throw new InvalidOperationException("Sender does not have enough currency.");
             }
-            sender.Stars -= amount;
-            receiver.Stars += amount;
+            sender.Currency -= amount;
+            receiver.Currency += amount;
             await _db.SaveChangesAsync();
         }
 
-        public async Task<int> GetUserStars(ulong userId)
+        public async Task<int> GetUserCurrency(ulong userId)
         {
             var userInfo = await _userInfoService.GetOrCreateUserInfoAsync(userId);
 
-            return userInfo.Stars;
+            return userInfo.Currency;
         }
     }
 }

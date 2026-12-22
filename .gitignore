@@ -480,5 +480,5 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
-src/PurpleKirbyBot.db
+src/BotDb.db
 src/gemini-config.json

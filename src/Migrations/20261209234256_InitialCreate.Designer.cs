@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using PurpleKirbyBot.Database;
+using BotCore.Database;
 
 #nullable disable
 
-namespace PurpleKirbyBot.Migrations
+namespace BotCore.Migrations
 {
     [DbContext(typeof(BotDatabase))]
     [Migration("20261209234256_InitialCreate")]

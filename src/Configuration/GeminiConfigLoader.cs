@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace PurpleKirbyBot.Configuration
+namespace BotCore.Configuration
 {
     public static class GeminiConfigLoader
     {

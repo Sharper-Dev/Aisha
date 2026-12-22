@@ -1,17 +1,17 @@
 using NetCord;
 using NetCord.Rest;
 using NetCord.Services.ApplicationCommands;
-using PurpleKirbyBot.Attributes;
-using PurpleKirbyBot.Services;
+using BotCore.Attributes;
+using BotCore.Services;
 
-namespace PurpleKirbyBot.Modules
+namespace BotCore.Modules
 {
-    [SlashCommand("stars", "Get stars information.")]
+    [SlashCommand("currency", "Get currency information.")]
     public class CurrencyModule(CurrencyService currencyService) : ApplicationCommandModule<ApplicationCommandContext>
     {
         private readonly CurrencyService _currencyService = currencyService;
 
-        [SubSlashCommand("daily", "Claim daily stars.")]
+        [SubSlashCommand("daily", "Claim daily currency.")]
         public async Task GetDaily()
         {
             var now = DateTime.UtcNow;
@@ -21,7 +21,7 @@ namespace PurpleKirbyBot.Modules
             {
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
                 {
-                    Content = $"Você já reivindicou suas estrelas diárias nas últimas 24 horas.\nVocê poderá reivindicá-las novamente em {(lastDailyClaimed.AddHours(24) - now).ToString(@"hh\:mm\:ss")} horas."
+                    Content = $"Você já reivindicou sua moeda diária nas últimas 24 horas.\nVocê poderá reivindicá-la novamente em {(lastDailyClaimed.AddHours(24) - now).ToString(@"hh\:mm\:ss")} horas."
                 }));
                 return;
             }
@@ -29,12 +29,12 @@ namespace PurpleKirbyBot.Modules
             var newBalance = await _currencyService.GiveDailyReward(Context.User.Id);
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"Você reivindicou suas estrelas diárias! Você recebeu 1000 estrelas. :star:\nSeu novo saldo é: {newBalance} estrelas."
+                Content = $"Você reivindicou sua moeda diária! Você recebeu 1000 de moeda.\nSeu novo saldo é: {newBalance}."
             }));
         }
         
-        [SubSlashCommand("send", "Sends stars to another user.")]
-        public async Task SendStarsCommand(User receiver, int amount)
+        [SubSlashCommand("send", "Sends currency to another user.")]
+        public async Task SendCurrencyCommand(User receiver, int amount)
         {
             var sender = Context.User;
             var senderName = sender.GlobalName ?? sender.Username;
@@ -42,19 +42,19 @@ namespace PurpleKirbyBot.Modules
 
             try
             {
-                if (receiver.IsBot) throw new InvalidOperationException("You cannot send stars to a bot.");
-                await _currencyService.SendStars(sender.Id, receiver.Id, amount);
+                if (receiver.IsBot) throw new InvalidOperationException("You cannot send currency to a bot.");
+                await _currencyService.SendCurrency(sender.Id, receiver.Id, amount);
 
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
                 {
-                    Content = $"{senderName} enviou {amount} estrelas para {receiverName}! :star:"
+                    Content = $"{senderName} enviou {amount} de moeda para {receiverName}!"
                 }));
             }
             catch (Exception ex)
             {
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
                 {
-                    Content = $"Erro ao enviar estrelas: {ex.Message}"
+                    Content = $"Erro ao enviar moeda: {ex.Message}"
                 }));
                 return;
             }
@@ -64,7 +64,7 @@ namespace PurpleKirbyBot.Modules
                 var dmChannel = await receiver.GetDMChannelAsync();
                 await dmChannel.SendMessageAsync(new MessageProperties
                 {
-                    Content = $"Você recebeu {amount} estrelas de {senderName}. :star:"
+                    Content = $"Você recebeu {amount} de moeda de {senderName}."
                 });
             }
             catch(Exception ex)
@@ -73,55 +73,55 @@ namespace PurpleKirbyBot.Modules
             }
         }
         
-        [SubSlashCommand("get", "Gets stars count of a user.")]
-        public async Task GetStars(User? user = null)
+        [SubSlashCommand("get", "Gets currency count of a user.")]
+        public async Task GetCurrency(User? user = null)
         {
             user ??= Context.User;
             var name = user.GlobalName ?? user.Username;
-            var starsCount = await _currencyService.GetUserStars(user.Id);
+            var currencyCount = await _currencyService.GetUserCurrency(user.Id);
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"{name} tem {starsCount} estrelas! :star:"
+                Content = $"{name} tem {currencyCount} de moeda!"
             }));
         }
 
         [OwnerOnly]
-        [SubSlashCommand("set", "[OWNER ONLY] Sets stars count of a user.")]
-        public async Task SetStars(User? user = null, int amount = 0)
+        [SubSlashCommand("set", "[OWNER ONLY] Sets currency count of a user.")]
+        public async Task SetCurrency(User? user = null, int amount = 0)
         {
             user ??= Context.User;
-            await _currencyService.SetUserStars(user.Id, amount);
+            await _currencyService.SetUserCurrency(user.Id, amount);
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"As estrelas foram definidas para {amount}! :star:"
+                Content = $"A moeda foi definida para {amount}!"
             }));
         }
         
         [OwnerOnly]
-        [SubSlashCommand("add", "[OWNER ONLY] Adds stars to a user.")]
-        public async Task AddStars(User? user = null, int amount = 0)
+        [SubSlashCommand("add", "[OWNER ONLY] Adds currency to a user.")]
+        public async Task AddCurrency(User? user = null, int amount = 0)
         {
             user ??= Context.User;
-            int currentCount = await _currencyService.GetUserStars(user.Id);
-            await _currencyService.SetUserStars(user.Id, currentCount + amount);
+            int currentCount = await _currencyService.GetUserCurrency(user.Id);
+            await _currencyService.SetUserCurrency(user.Id, currentCount + amount);
 
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"{amount} estrelas foram adicionadas. :star:"
+                Content = $"{amount} de moeda foram adicionadas."
             }));
         }
 
         [OwnerOnly]
-        [SubSlashCommand("remove", "[OWNER ONLY] Removes stars from a user.")]
-        public async Task RemoveStars(User? user = null, int amount = 0)
+        [SubSlashCommand("remove", "[OWNER ONLY] Removes currency from a user.")]
+        public async Task RemoveCurrency(User? user = null, int amount = 0)
         {
             user ??= Context.User;
-            int currentCount = await _currencyService.GetUserStars(user.Id);
-            await _currencyService.SetUserStars(user.Id, currentCount - amount);
+            int currentCount = await _currencyService.GetUserCurrency(user.Id);
+            await _currencyService.SetUserCurrency(user.Id, currentCount - amount);
         
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"{amount} estrelas foram removidas."
+                Content = $"{amount} de moeda foram removidas."
             }));
         }
     }

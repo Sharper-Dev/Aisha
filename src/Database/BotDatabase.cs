@@ -1,13 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using PurpleKirbyBot.Models;
+using BotCore.Models;
 
-namespace PurpleKirbyBot.Database
+namespace BotCore.Database
 {
-    public class BotDatabase : DbContext
+    public class BotDatabase(DbContextOptions<BotDatabase> options) : DbContext(options)
     {
-        public BotDatabase(DbContextOptions<BotDatabase> options) : base(options)
-        {
-        }
         public DbSet<UserInfo> UserInfos { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -17,7 +14,7 @@ namespace PurpleKirbyBot.Database
                 entity.Property(u => u.Id)
                     .ValueGeneratedNever()
                     .HasConversion<long>();
-                entity.Property(u => u.Stars).HasDefaultValue(0);
+                entity.Property(u => u.Currency).HasDefaultValue(0);
             });
         }
     }

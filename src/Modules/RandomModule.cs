@@ -3,7 +3,7 @@ using NetCord.Rest;
 using NetCord.Services.ApplicationCommands;
 using NetCord.Services;
 
-namespace PurpleKirbyBot.Modules
+namespace BotCore.Modules
 {
     public class RandomModule : ApplicationCommandModule<ApplicationCommandContext>
     {

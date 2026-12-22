@@ -4,7 +4,7 @@ using NetCord;
 using NetCord.Services;
 using NetCord.Services.ApplicationCommands;
 
-namespace PurpleKirbyBot.Attributes
+namespace BotCore.Attributes
 {
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
     public class OwnerOnlyAttribute : PreconditionAttribute<ApplicationCommandContext>

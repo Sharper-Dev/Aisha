@@ -2,7 +2,7 @@ using NetCord.Gateway;
 using NetCord.Hosting.Gateway;
 using NetCord.Rest;
 
-namespace PurpleKirbyBot.Handlers
+namespace BotCore.Handlers
 {
     public class MessageReactionAddHandler(RestClient client) : IMessageReactionAddGatewayHandler
     {

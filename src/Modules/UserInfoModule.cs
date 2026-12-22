@@ -1,9 +1,9 @@
 using NetCord;
 using NetCord.Rest;
 using NetCord.Services.ApplicationCommands;
-using PurpleKirbyBot.Services;
+using BotCore.Services;
 
-namespace PurpleKirbyBot.Modules
+namespace BotCore.Modules
 {
     [SlashCommand("user", "Get information about a user.")]
     public class UserInfoModule(UserInfoService userInfoService) : ApplicationCommandModule<ApplicationCommandContext>

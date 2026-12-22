@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 using Google.GenAI;
 using Google.GenAI.Types;
 
-namespace PurpleKirbyBot.Configuration
+namespace BotCore.Configuration
 {
     public sealed class GeminiConfig
     {

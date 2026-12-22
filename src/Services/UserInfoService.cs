@@ -1,11 +1,11 @@
-using PurpleKirbyBot.Database;
-using PurpleKirbyBot.Models;
+using BotCore.Database;
+using BotCore.Models;
 using Microsoft.EntityFrameworkCore;
 using NetCord.Services.ApplicationCommands;
 using NetCord.Rest;
 using NetCord;
 
-namespace PurpleKirbyBot.Services
+namespace BotCore.Services
 {
     public class UserInfoService(BotDatabase _db)
     {
@@ -17,7 +17,7 @@ namespace PurpleKirbyBot.Services
                 userInfo = new UserInfo
                 {
                     Id = userId,
-                    Stars = 0,
+                    Currency = 0,
                     LastDailyClaimed = DateTime.UnixEpoch
                 };
                 _db.UserInfos.Add(userInfo);
@@ -38,7 +38,7 @@ namespace PurpleKirbyBot.Services
         {
             var botUser = context.Client.Cache.User ?? await context.Client.Rest.GetCurrentUserAsync();
             var userInfo = await GetOrCreateUserInfoAsync(user.Id);
-            var currency = userInfo.Stars;
+            var currency = userInfo.Currency;
             var userAvatar = user.GetAvatarUrl() ?? user.DefaultAvatarUrl;
             var botAvatar = botUser.GetAvatarUrl() ?? botUser.DefaultAvatarUrl;
             

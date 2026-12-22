@@ -1,9 +1,9 @@
 using NetCord;
 using NetCord.Rest;
 using NetCord.Services.ApplicationCommands;
-using PurpleKirbyBot.Services;
+using BotCore.Services;
 
-namespace PurpleKirbyBot.Modules
+namespace BotCore.Modules
 {
     public class UserContextModule(UserInfoService userInfoService) : ApplicationCommandModule<ApplicationCommandContext>
     {

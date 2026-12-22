@@ -3,11 +3,11 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using PurpleKirbyBot.Database;
+using BotCore.Database;
 
 #nullable disable
 
-namespace PurpleKirbyBot.Migrations
+namespace BotCore.Migrations
 {
     [DbContext(typeof(BotDatabase))]
     partial class BotDatabaseModelSnapshot : ModelSnapshot
