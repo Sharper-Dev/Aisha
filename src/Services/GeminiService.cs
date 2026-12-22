@@ -1,8 +1,6 @@
 using Google.GenAI;
-using Google.GenAI.Types;
 using NetCord;
 using NetCord.Rest;
-using NetCord.Services.ApplicationCommands;
 using PurpleKirbyBot.Configuration;
 
 namespace PurpleKirbyBot.Services
@@ -23,7 +21,8 @@ namespace PurpleKirbyBot.Services
             }
             catch (Exception e)
             {
-                return $"Erro: {e.Message}";
+                Console.WriteLine(e.Message);
+                return $"Não vou conseguir responder isso daí.";
             }
         }
 
@@ -50,8 +49,6 @@ namespace PurpleKirbyBot.Services
                 "USER GLOBAL NAME: " + author.GlobalName + "\n" +
                 "USERNAME: " + author.Username + "\n\n" +
                 "USER PROMPT:\n" + prompt;
-            
-            Console.WriteLine(finalPrompt);
             return finalPrompt;
         }
     }

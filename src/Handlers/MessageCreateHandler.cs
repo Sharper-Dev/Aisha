@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using NetCord;
 using NetCord.Gateway;
 using NetCord.Hosting.Gateway;
 using NetCord.Rest;
@@ -30,7 +31,11 @@ namespace PurpleKirbyBot.Handlers
                 }
                 initialPrompt += filteredContent;
                 var prompt = await geminiService.GeneratePrompt(channel, message.Author, initialPrompt);
-                await channel.SendMessageAsync(await geminiService.GenerateResponse(prompt));
+                await channel.SendMessageAsync(new MessageProperties
+                {
+                    Content = await geminiService.GenerateResponse(prompt),
+                    MessageReference = MessageReferenceProperties.Reply(message.Id, false)
+                });
             }
             return;
         }
