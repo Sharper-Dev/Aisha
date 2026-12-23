@@ -40,8 +40,24 @@ namespace BotCore.Services
                 if (previousMessages.Count >= config.MessageContextSize) break;
             }
             previousMessages.Reverse();
-            var historyLines = previousMessages.Where(m => !string.IsNullOrWhiteSpace(m.Content))
-            .Select(m => $"{m.Author.Username}: {m.Content}");
+            var historyLines = previousMessages
+                .Where(m => !string.IsNullOrWhiteSpace(m.Content))
+                .Select(m =>
+                {
+                    var guildUser = m.Author as GuildUser;
+                    var nickname = guildUser?.Nickname;
+            
+                    var displayName = !string.IsNullOrWhiteSpace(nickname)
+                        ? nickname
+                        : m.Author.GlobalName;
+            
+                    var authorLabel = !string.IsNullOrWhiteSpace(displayName) &&
+                                      !string.Equals(displayName, m.Author.Username, StringComparison.OrdinalIgnoreCase)
+                        ? $"{displayName} ({m.Author.Username})"
+                        : m.Author.Username;
+            
+                    return $"{authorLabel}: {m.Content}";
+                });
             string context = string.Join("\n", historyLines);
             var finalPrompt =
                 "CHANNEL MESSAGES CONTEXT:\n" + context + "\n\n" +

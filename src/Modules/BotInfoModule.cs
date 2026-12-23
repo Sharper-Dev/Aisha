@@ -33,7 +33,7 @@ namespace BotCore.Modules
                 Color = new(0xB036FF),
                 Footer = new()
                 {
-                    Text = "Purple Kirby Bot",
+                    Text = botUser.GlobalName ?? botUser.Username,
                     IconUrl = botAvatar.ToString() ?? botAvatar.ToString(),
                 },
                 Thumbnail = botAvatar.ToString(),
@@ -82,7 +82,7 @@ namespace BotCore.Modules
                 Color = new(0xB036FF),
                 Footer = new()
                 {
-                    Text = "Purple Kirby Bot",
+                    Text = botUser.GlobalName ?? botUser.Username,
                     IconUrl = botAvatar.ToString() ?? botAvatar.ToString(),
                 },
                 Thumbnail = botAvatar.ToString(),
