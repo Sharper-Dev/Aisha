@@ -7,13 +7,13 @@ namespace BotCore.Modules
 {
     public class RandomModule : ApplicationCommandModule<ApplicationCommandContext>
     {
-        [SlashCommand("poyo", "Poyo!")]
-        public async Task Poyo()
-        {
-            await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
-            {
-                Content = "Poyo!"
-            }));
-        }
+        // [SlashCommand("poyo", "Poyo!")]
+        // public async Task Poyo()
+        // {
+        //     await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
+        //     {
+        //         Content = "Poyo!"
+        //     }));
+        // }
     }
 }
