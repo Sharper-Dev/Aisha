@@ -73,7 +73,7 @@ dotnet run
 | `/currency send <user> <amount>` | Transfere moeda para outro usuário com notificação via DM. | Todos |
 | `/currency get [<user>]` | Consulta o seu saldo de moeda ou o de outro usuário. | Todos |
 | `/currency set <user> <amount>` | Define o saldo exato de moeda de um usuário. | Apenas Dono |
-| `/currency add <user> <amount>` | Adds moeda ao saldo de um usuário. | Apenas Dono |
+| `/currency add <user> <amount>` | Adiciona moeda ao saldo de um usuário. | Apenas Dono |
 | `/currency remove <user> <amount>` | Remove moeda do saldo de um usuário. | Apenas Dono |
 | `/user info [<user>]` | Exibe informações detalhadas do perfil de um usuário. | Todos |
 | `/user avatar [<user>]` | Obtém o link para o avatar de um usuário. | Todos |

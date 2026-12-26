@@ -6,12 +6,15 @@ using BotCore.Database;
 using BotCore.Services;
 using BotCore.Configuration;
 
+using Google.GenAI;
+
+using NetCord;
 using NetCord.Gateway;
 using NetCord.Hosting.Gateway;
 using NetCord.Hosting.Services;
 using NetCord.Hosting.Services.ApplicationCommands;
-
-using Google.GenAI;
+using NetCord.Hosting.Services.ComponentInteractions;
+using NetCord.Services.ComponentInteractions;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -27,7 +30,8 @@ builder.Services.AddDiscordGateway(options =>
 {
     options.Token = discordToken;
     options.Intents = GatewayIntents.Guilds | GatewayIntents.GuildMessages | GatewayIntents.MessageContent;
-});
+})
+.AddComponentInteractions<ModalInteraction, ModalInteractionContext>();
 
 builder.Services.AddApplicationCommands();
 builder.Services.AddGatewayHandlers(typeof(Program).Assembly);
