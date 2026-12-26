@@ -84,7 +84,7 @@ namespace BotCore.Modules
                 Content = $"{name} tem {currencyCount} de moeda!"
             }));
         }
-
+        /*
         [OwnerOnly]
         [SubSlashCommand("set", "[OWNER ONLY] Sets currency count of a user.")]
         public async Task SetCurrency(User? user = null, int amount = 0)
@@ -118,11 +118,12 @@ namespace BotCore.Modules
             user ??= Context.User;
             int currentCount = await _currencyService.GetUserCurrency(user.Id);
             await _currencyService.SetUserCurrency(user.Id, currentCount - amount);
-        
+
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
                 Content = $"{amount} de moeda foram removidas."
             }));
         }
+        */
     }
 }

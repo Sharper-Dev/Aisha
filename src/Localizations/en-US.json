@@ -1,0 +1,91 @@
+{
+  "commands": {
+    "user info": {
+      "name": "Get user info"
+    },
+    "user avatar": {
+      "name": "Get user avatar"
+    },
+    "currency send": {
+      "name": "Send coins to this user"
+    },
+    "ai": {
+      "name": "ai",
+      "description": "Explains how the AI works."
+    },
+    "user": {
+      "name": "user",
+      "description": "User-related commands",
+      "subcommands": {
+        "info": {
+          "name": "info",
+          "description": "Gets user information.",
+          "parameters": {
+            "user": {
+              "name": "user",
+              "description": "User to look up, can be a mention or ID."
+            }
+          }
+        },
+        "avatar": {
+          "name": "avatar",
+          "description": "Gets the user's avatar.",
+          "parameters": {
+            "user": {
+              "name": "user",
+              "description": "User to get the avatar from, can be a mention or ID."
+            }
+          }
+        }
+      }
+    },
+    "bot": {
+      "name": "bot",
+      "description": "Bot-related commands",
+      "subcommands": {
+        "info": {
+          "name": "info",
+          "description": "Gets bot information."
+        },
+        "status": {
+          "name": "status",
+          "description": "Gets the bot's status."
+        }
+      }
+    },
+    "currency": {
+      "name": "currency",
+      "description": "Economy-related commands.",
+      "subcommands": {
+        "daily": {
+          "name": "daily",
+          "description": "Claims your daily coins."
+        },
+        "send": {
+          "name": "send",
+          "description": "Sends coins to a user.",
+          "parameters": {
+            "receiver": {
+              "name": "receiver",
+              "description": "User to receive the coins, can be a mention or ID."
+            },
+            "amount": {
+              "name": "amount",
+              "description": "Amount of coins to send."
+            }
+          }
+        },
+        "get": {
+          "name": "check",
+          "description": "Checks how many coins a user has.",
+          "parameters": {
+            "user": {
+              "name": "user",
+              "description": "User to look up, can be a mention or ID."
+            }
+          }
+        }
+      }
+    }
+  }
+}

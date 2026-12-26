@@ -6,7 +6,7 @@ namespace BotCore.Modules
 {
     public class AiModule(GeminiService geminiService) : ApplicationCommandModule<ApplicationCommandContext>
     { 
-        [SlashCommand("ai", "Saiba sobre a IA")]
+        [SlashCommand("ai", "Tells how AI works.")]
         public async Task AiCommand()
         {
             var callback = InteractionCallback.DeferredMessage();

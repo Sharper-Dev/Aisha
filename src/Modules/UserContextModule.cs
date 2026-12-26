@@ -7,7 +7,7 @@ namespace BotCore.Modules
 {
     public class UserContextModule(UserInfoService userInfoService) : ApplicationCommandModule<ApplicationCommandContext>
     {
-        [UserCommand("Get user info")]
+        [UserCommand("user info")]
         public async Task ContextUserInfo(User user)
         {
             var embed = await userInfoService.GetUserInfoEmbed(user, Context);
@@ -17,7 +17,7 @@ namespace BotCore.Modules
                 Flags = MessageFlags.Ephemeral
             }));
         }
-        [UserCommand("Get user avatar")]
+        [UserCommand("user avatar")]
         public async Task ContextUserAvatar(User user)
         {
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
@@ -26,7 +26,7 @@ namespace BotCore.Modules
                 Flags = MessageFlags.Ephemeral
             }));
         }
-        [UserCommand("Send currency")]
+        [UserCommand("currency send")]
         public async Task ContextSendStars(User user)
         {
             if (user.IsBot)

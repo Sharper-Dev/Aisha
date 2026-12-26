@@ -15,6 +15,7 @@ using NetCord.Hosting.Services;
 using NetCord.Hosting.Services.ApplicationCommands;
 using NetCord.Hosting.Services.ComponentInteractions;
 using NetCord.Services.ComponentInteractions;
+using NetCord.Services.ApplicationCommands;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -33,7 +34,9 @@ builder.Services.AddDiscordGateway(options =>
 })
 .AddComponentInteractions<ModalInteraction, ModalInteractionContext>();
 
-builder.Services.AddApplicationCommands();
+builder.Services.AddApplicationCommands(options => {
+    options.LocalizationsProvider = new JsonLocalizationsProvider();
+});
 builder.Services.AddGatewayHandlers(typeof(Program).Assembly);
 builder.Services.AddDbContext<BotDatabase>(options => { options.UseSqlite(connectionString); });
 

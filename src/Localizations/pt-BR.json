@@ -1,0 +1,91 @@
+{
+  "commands": {
+    "user info": {
+      "name":"Pegar informação do usuário"
+    },
+    "user avatar": {
+      "name":"Pegar avatar do usuário"
+    },
+    "currency send": {
+      "name":"Enviar moedas para esse usuário"
+    },
+    "ai": {
+      "name": "ia",
+      "description": "Diz como funciona a IA."
+    },
+    "user": {
+      "name": "usuario",
+      "description": "Comandos relacionados a usuário",
+      "subcommands": {
+        "info": {
+          "name": "info",
+          "description": "Pega informações do usuário.",
+          "parameters": {
+            "user": {
+              "name": "usuário",
+              "description": "Usuário a ser consultado, pode ser menção ou ID."
+            }
+          }
+        },
+        "avatar": {
+          "name": "avatar",
+          "description": "Pega o avatar do usuário.",
+          "parameters": {
+            "user": {
+              "name": "usuário",
+              "description": "Usuário pra pegar o avatar, pode ser menção ou ID."
+            }
+          }
+        }
+      }
+    },
+    "bot": {
+      "name": "bot",
+      "description": "Comandos relacionados ao bot",
+      "subcommands": {
+        "info": {
+          "name": "info",
+          "description": "Pega informações do bot."
+        },
+        "status": {
+          "name": "status",
+          "description": "Pega o status do bot."
+        }
+      }
+    },
+    "currency": {
+      "name": "economia",
+      "description": "Comandos relacionados a economia.",
+      "subcommands": {
+        "daily": {
+          "name": "diario",
+          "description": "Resgata suas moedas diárias."
+        },
+        "send": {
+          "name": "enviar",
+          "description": "Envia moedas para um usuário.",
+          "parameters": {
+            "receiver": {
+              "name": "destinatário",
+              "description": "Usuário a receber as moedas, pode ser menção ou ID."
+            },
+            "amount": {
+              "name": "quantidade",
+              "description": "Quantidade de moedas a ser enviada."
+            }
+          }
+        },
+        "get": {
+          "name": "consultar",
+          "description": "Consulta quantas moedas um usuário possui.",
+          "parameters": {
+            "user": {
+              "name": "usuário",
+              "description": "Usuário a ser consultado, pode ser menção ou ID."
+            }
+          }
+        }
+      }
+    }
+  }
+}
