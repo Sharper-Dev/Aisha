@@ -9,21 +9,34 @@ namespace BotCore.Services
     {
         public async Task<string> GenerateResponse(string prompt)
         {
-            try
+            int attempts = 0;
+            while (attempts < 3)
             {
-                var response = await client.Models.GenerateContentAsync(
-                    model: config.Model,
-                    contents: prompt,
-                    config: config.GenerateConfig()
-                );
-                return response.Candidates?.FirstOrDefault()?.Content?.Parts?.FirstOrDefault()?.Text ?? "Erro.";
+                try
+                {
+                    var response = await client.Models.GenerateContentAsync(
+                        model: config.Model,
+                        contents: prompt,
+                        config: config.GenerateConfig()
+                    );
+                    var candidate = response.Candidates?.FirstOrDefault();
+                    var finishReason = candidate?.FinishReason;
 
+                    var partsText = candidate?.Content?.Parts?
+                        .Where(p => !string.IsNullOrWhiteSpace(p.Text))
+                        .Select(p => p.Text);
+
+                    var text = partsText is null ? null : string.Concat(partsText);
+                    return text ?? "Não vou conseguir responder isso daí.";
+                }
+                catch (Exception e)
+                {
+                    attempts++;
+                    Console.WriteLine(e.Message);
+                    Task.Delay(1000).Wait();
+                }
             }
-            catch (Exception e)
-            {
-                Console.WriteLine(e.Message);
-                return $"Não vou conseguir responder isso daí.";
-            }
+            return $"Não vou conseguir responder isso daí.";
         }
 
         public async Task<string> GeneratePrompt(TextChannel channel, User author, string prompt)
