@@ -29,5 +29,6 @@
       <None Include="gemini-config.example.json" Condition="Exists('gemini-config.example.json')">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </None>
+      <None Include="Localizations\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 </Project>

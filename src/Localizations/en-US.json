@@ -87,5 +87,59 @@
         }
       }
     }
+  },
+  "messages": {
+    "bot_info": {
+      "title": "Bot Information",
+      "name_field": "Bot Name:",
+      "id_field": "Bot ID:",
+      "creator_field": "Bot Creator:",
+      "db_size_field": "Database Size:"
+    },
+    "bot_status": {
+      "title": "Bot Status",
+      "uptime_field": "Uptime:",
+      "status_field": "Status:",
+      "online": "Online"
+    },
+    "user_info": {
+      "title": "User information for {username}",
+      "global_name_field": "Global Name:",
+      "global_name_undefined": "Not set",
+      "username_field": "Username:",
+      "balance_field": "Star Balance:",
+      "balance_value": "{currency} stars",
+      "id_field": "ID:",
+      "created_at_field": "Account created on:",
+      "error_fetch_failed": "Failed to create or retrieve user information."
+    },
+    "currency": {
+      "daily": {
+        "success": "You claimed your daily coins! You received 1000 coins.\nYour new balance is: {newBalance}.",
+        "already_claimed": "You have already claimed your daily coins in the last 24 hours.\nYou can claim them again in {remainingTime} hours."
+      },
+      "send": {
+        "success": "{senderName} sent {amount} coins to {receiverName}!",
+        "success_mention": "You sent {amount} coins to <@{targetId}>!",
+        "dm_received": "You received {amount} coins from {senderName}.",
+        "dm_received_mention": "You received {amount} coins from <@{senderId}>.",
+        "error_prefix": "Error sending coins: {errorMessage}",
+        "error_bot_receiver": "You cannot send coins to a bot.",
+        "error_bot_receiver_context": "Sending coins to bots is not allowed.",
+        "error_invalid_amount": "Enter a whole number greater than zero.",
+        "error_amount_must_be_positive": "The amount must be greater than zero.",
+        "error_same_user": "Sender and receiver cannot be the same user.",
+        "error_insufficient_balance": "The sender does not have enough coins.",
+        "modal_title": "Send coins to {receiverName}",
+        "modal_amount_label": "Amount",
+        "modal_amount_placeholder": "E.g.: 50"
+      },
+      "get": {
+        "success": "{name} has {currencyCount} coins!"
+      }
+    },
+    "gemini": {
+      "fallback_error": "I won't be able to answer that."
+    }
   }
 }

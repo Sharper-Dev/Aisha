@@ -43,9 +43,12 @@ builder.Services.AddDbContext<BotDatabase>(options => { options.UseSqlite(connec
 builder.Services.AddSingleton(geminiClient);
 builder.Services.AddSingleton(geminiConfig);
 builder.Services.AddSingleton<GeminiService>();
+builder.Services.AddSingleton(sp =>
+    new MessageLocalizationService(Path.Combine(AppContext.BaseDirectory, "Localizations")));
 
 builder.Services.AddScoped<CurrencyService>();
 builder.Services.AddScoped<UserInfoService>();
+
 
 var host = builder.Build();
 

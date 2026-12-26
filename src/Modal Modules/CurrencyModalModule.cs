@@ -5,7 +5,7 @@ using NetCord.Services.ComponentInteractions;
 
 namespace BotCore.ModalModules
 {
-    public class CurrencyModalModule(CurrencyService currencyService) : ComponentInteractionModule<ModalInteractionContext>
+    public class CurrencyModalModule(CurrencyService currencyService, MessageLocalizationService messages) : ComponentInteractionModule<ModalInteractionContext>
     {
         [ComponentInteraction("send_currency")]
         public async Task HandleSendCurrencyAsync(ulong targetId)
@@ -24,16 +24,32 @@ namespace BotCore.ModalModules
                 }));
                 return;
             }
-            
-            await currencyService.SendCurrency(Context.User.Id, targetId, amount);
+            try
+            {
+                await currencyService.SendCurrency(Context.User.Id, targetId, amount);  
+            }
+            catch(Exception e)
+            {
+                await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties()
+                {
+                    Content = $"Falha no envio.",
+                    Flags = MessageFlags.Ephemeral
+                }));  
+            }
+            var reply = messages.Format(Context.Interaction.UserLocale, "messages.currency.send.success_mention",
+                new Dictionary<string, object?>
+                {
+                    ["amount"] = amount,
+                    ["targetId"] = targetId
+                });
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties()
             {
-                Content = $"Você enviou {amount} moedas para <@{targetId}>!",
+                Content = reply,
                 Flags = MessageFlags.Ephemeral
             }));
 
             var receiver = await Context.Client.Rest.GetUserAsync(targetId);
-            
+
             try
             {
                 var dmChannel = await receiver.GetDMChannelAsync();
@@ -42,10 +58,10 @@ namespace BotCore.ModalModules
                     Content = $"Você recebeu {amount} de moeda de <@{Context.User.Id}>."
                 });
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Console.WriteLine($"Não foi possível enviar DM para {receiver.Username}.\n{ex.Message}");
             }
-        }
+            }
     }
 }

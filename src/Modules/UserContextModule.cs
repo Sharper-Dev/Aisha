@@ -27,17 +27,18 @@ namespace BotCore.Modules
             }));
         }
         [UserCommand("currency send")]
-        public async Task ContextSendStars(User user)
+        public async Task ContextSendCurrency(User user)
         {
-            if (user.IsBot)
-            {
-                await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
-                {
-                    Content = $"Não é permitido enviar moedas a bots.",
-                    Flags = MessageFlags.Ephemeral
-                }));
-                return;
-            }
+            // if (user.IsBot)
+            // {
+            //     var message = messages.Get(Context.Interaction.UserLocale, "messages.currency.send.error_bot_receiver");
+            //     await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
+            //     {
+            //         Content = message,
+            //         Flags = MessageFlags.Ephemeral
+            //     }));
+            //     return;
+            // }
             await RespondAsync(InteractionCallback.Modal(
                 new ModalProperties($"send_currency:{user.Id}", $"Enviar moedas para {user.GlobalName ?? user.Username}")
                 {

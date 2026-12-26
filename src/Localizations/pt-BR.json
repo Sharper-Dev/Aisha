@@ -1,21 +1,15 @@
 {
   "commands": {
-    "user info": {
-      "name":"Pegar informação do usuário"
-    },
-    "user avatar": {
-      "name":"Pegar avatar do usuário"
-    },
-    "currency send": {
-      "name":"Enviar moedas para esse usuário"
-    },
+    "user info": { "name": "Pegar informação do usuário" },
+    "user avatar": { "name": "Pegar avatar do usuário" },
+    "currency send": { "name": "Enviar moedas para esse usuário" },
     "ai": {
       "name": "ia",
       "description": "Diz como funciona a IA."
     },
     "user": {
       "name": "usuario",
-      "description": "Comandos relacionados a usuário",
+      "description": "Comandos relacionados a usuário.",
       "subcommands": {
         "info": {
           "name": "info",
@@ -23,7 +17,7 @@
           "parameters": {
             "user": {
               "name": "usuário",
-              "description": "Usuário a ser consultado, pode ser menção ou ID."
+              "description": "Usuário a ser consultado (menção ou ID)."
             }
           }
         },
@@ -33,7 +27,7 @@
           "parameters": {
             "user": {
               "name": "usuário",
-              "description": "Usuário pra pegar o avatar, pode ser menção ou ID."
+              "description": "Usuário para pegar o avatar (menção ou ID)."
             }
           }
         }
@@ -41,21 +35,15 @@
     },
     "bot": {
       "name": "bot",
-      "description": "Comandos relacionados ao bot",
+      "description": "Comandos relacionados ao bot.",
       "subcommands": {
-        "info": {
-          "name": "info",
-          "description": "Pega informações do bot."
-        },
-        "status": {
-          "name": "status",
-          "description": "Pega o status do bot."
-        }
+        "info": { "name": "info", "description": "Pega informações do bot." },
+        "status": { "name": "status", "description": "Pega o status do bot." }
       }
     },
     "currency": {
       "name": "economia",
-      "description": "Comandos relacionados a economia.",
+      "description": "Comandos relacionados à economia.",
       "subcommands": {
         "daily": {
           "name": "diario",
@@ -67,7 +55,7 @@
           "parameters": {
             "receiver": {
               "name": "destinatário",
-              "description": "Usuário a receber as moedas, pode ser menção ou ID."
+              "description": "Usuário a receber as moedas (menção ou ID)."
             },
             "amount": {
               "name": "quantidade",
@@ -81,11 +69,63 @@
           "parameters": {
             "user": {
               "name": "usuário",
-              "description": "Usuário a ser consultado, pode ser menção ou ID."
+              "description": "Usuário a ser consultado (menção ou ID)."
             }
           }
         }
       }
+    }
+  },
+  "messages": {
+    "bot_info": {
+      "title": "Informações do Bot",
+      "name_field": "Nome do Bot:",
+      "id_field": "ID do Bot:",
+      "creator_field": "Criador do Bot:",
+      "db_size_field": "Tamanho do Banco de Dados:"
+    },
+    "bot_status": {
+      "title": "Status do Bot",
+      "uptime_field": "Uptime:",
+      "status_field": "Status:",
+      "online": "Online"
+    },
+    "user_info": {
+      "title": "Informações do usuário {username}",
+      "global_name_field": "Nome Global:",
+      "global_name_undefined": "Não definido",
+      "username_field": "Nome de usuário:",
+      "balance_field": "Saldo:",
+      "balance_value": "{amount} moedas",
+      "id_field": "ID:",
+      "created_at_field": "Conta criada em:",
+      "error_fetch_failed": "Falha ao criar ou recuperar informações do usuário."
+    },
+    "currency": {
+      "daily": {
+        "success": "Você resgatou {amount} moedas diárias! Novo saldo: {balance}.",
+        "already_claimed": "Você já resgatou sua recompensa diária nas últimas 24 horas. Tente novamente em {remainingTime}."
+      },
+      "send": {
+        "success": "{senderName} enviou {amount} moedas para {receiverName}!",
+        "success_mention": "Você enviou {amount} moedas para <@{targetId}>!",
+        "dm_received": "Você recebeu {amount} moedas de {senderName}.",
+        "dm_received_mention": "Você recebeu {amount} moedas de <@{senderId}>.",
+        "error_prefix": "Erro ao enviar moedas: {errorMessage}",
+        "error_bot_receiver": "Não é permitido enviar moedas para bots.",
+        "error_invalid_amount": "Digite um número inteiro maior que zero.",
+        "error_same_user": "O remetente e o destinatário não podem ser o mesmo usuário.",
+        "error_insufficient_balance": "Saldo insuficiente para concluir a transferência.",
+        "modal_title": "Enviar moedas para {receiverName}",
+        "modal_amount_label": "Quantidade",
+        "modal_amount_placeholder": "Ex: 50"
+      },
+      "get": {
+        "success": "{name} tem {amount} moedas!"
+      }
+    },
+    "gemini": {
+      "fallback_error": "Não vou conseguir responder isso daí."
     }
   }
 }
