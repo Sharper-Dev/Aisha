@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Google.GenAI;
 using NetCord;
 using NetCord.Rest;
@@ -5,7 +6,7 @@ using BotCore.Configuration;
 
 namespace BotCore.Services
 {
-    public class GeminiService(Client client, GeminiConfig config)
+    public class GeminiService(Client client, GeminiConfig config, ILogger<GeminiService> logger)
     {
         public async Task<string> GenerateResponse(string prompt)
         {
@@ -32,8 +33,8 @@ namespace BotCore.Services
                 catch (Exception e)
                 {
                     attempts++;
-                    Console.WriteLine(e.Message);
-                    Task.Delay(1000).Wait();
+                    logger.LogWarning(e, "Error generating Gemini content on attempt {Attempt}: {Message}", attempts, e.Message);
+                    await Task.Delay(1000);
                 }
             }
             return "null";

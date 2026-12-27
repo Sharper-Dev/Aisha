@@ -25,7 +25,12 @@ var geminiKey = builder.Configuration["Gemini:Key"] ?? throw new InvalidOperatio
 var geminiClient = new Client(apiKey: geminiKey);
 var geminiConfig = GeminiConfigLoader.Load(AppContext.BaseDirectory);
 
-var connectionString = "Data Source=BotDb.db";
+var connectionString = builder.Configuration["Database:ConnectionString"];
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    Console.WriteLine("[Warning] No database connection string configured. Falling back to local default database (BotDb.db).");
+    connectionString = "Data Source=BotDb.db";
+}
 
 builder.Services.AddDiscordGateway(options =>
 {

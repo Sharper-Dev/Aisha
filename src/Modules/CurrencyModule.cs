@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using NetCord;
 using NetCord.Rest;
 using NetCord.Services.ApplicationCommands;
@@ -7,7 +8,7 @@ using BotCore.Services;
 namespace BotCore.Modules
 {
     [SlashCommand("currency", "Get currency information.")]
-    public class CurrencyModule(CurrencyService currencyService, MessageLocalizationService messages) : ApplicationCommandModule<ApplicationCommandContext>
+    public class CurrencyModule(CurrencyService currencyService, MessageLocalizationService messages, ILogger<CurrencyModule> logger) : ApplicationCommandModule<ApplicationCommandContext>
     {
         private readonly CurrencyService _currencyService = currencyService;
 
@@ -72,7 +73,7 @@ namespace BotCore.Modules
             }
             catch(Exception ex)
             {
-                Console.WriteLine($"Não foi possível enviar DM para {receiverName}.\n{ex.Message}");
+                logger.LogWarning(ex, "Could not send DM to {ReceiverName}.", receiverName);
             }
         }
         

@@ -20,7 +20,7 @@ namespace BotCore.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
-            modelBuilder.Entity("PurpleKirbyBot.Models.UserInfo", b =>
+            modelBuilder.Entity("BotCore.Models.UserInfo", b =>
                 {
                     b.Property<long>("Id")
                         .HasColumnType("INTEGER");

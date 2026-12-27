@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using BotCore.Services;
 using NetCord;
 using NetCord.Rest;
@@ -5,7 +6,7 @@ using NetCord.Services.ComponentInteractions;
 
 namespace BotCore.ModalModules
 {
-    public class CurrencyModalModule(CurrencyService currencyService, MessageLocalizationService messages) : ComponentInteractionModule<ModalInteractionContext>
+    public class CurrencyModalModule(CurrencyService currencyService, MessageLocalizationService messages, ILogger<CurrencyModalModule> logger) : ComponentInteractionModule<ModalInteractionContext>
     {
         [ComponentInteraction("send_currency")]
         public async Task HandleSendCurrencyAsync(ulong targetId)
@@ -66,7 +67,7 @@ namespace BotCore.ModalModules
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Não foi possível enviar DM para {receiver.Username}.\n{ex.Message}");
+                logger.LogWarning(ex, "Could not send DM modal response to {ReceiverUsername}.", receiver.Username);
             }
         }
     }
