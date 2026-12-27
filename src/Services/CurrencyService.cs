@@ -14,30 +14,39 @@ namespace BotCore.Services
             userInfo.Currency = currencyCount;
             await _db.SaveChangesAsync();
         }
-
-        public async Task<bool> CheckDaily(ulong userId)
+        
+        public async Task<DailyClaimResult> ClaimDailyRewardAsync(ulong userId)
         {
-            var userInfo = await _userInfoService.GetOrCreateUserInfoAsync(userId);
+            int reward = 1000;
             var now = DateTime.UtcNow;
+            var cutoff = now.AddHours(-24);
 
-            return (now - userInfo.LastDailyClaimed).TotalHours >= 24;
+            await _userInfoService.GetOrCreateUserInfoAsync(userId);
+
+            var updated = await _db.UserInfos
+            .Where(user =>
+                user.Id == userId &&
+                user.LastDailyClaimed <= cutoff &&
+                user.Currency <= int.MaxValue - reward)
+            .ExecuteUpdateAsync(updates => updates
+                .SetProperty(user => user.Currency, user => user.Currency + reward)
+                .SetProperty(user => user.LastDailyClaimed, now));
+
+            var userInfo = await _db.UserInfos
+            .AsNoTracking()
+            .Where(user => user.Id == userId)
+            .Select(user => new { user.Currency, user.LastDailyClaimed })
+            .SingleAsync();
+
+            var status = updated == 1
+                ? DailyClaimStatus.Claimed
+                : userInfo.LastDailyClaimed > cutoff
+                    ? DailyClaimStatus.AlreadyClaimed
+                    : DailyClaimStatus.BalanceLimitExceeded;
+
+            return new DailyClaimResult(status, userInfo.Currency, userInfo.LastDailyClaimed);
         }
-
-        public async Task<DateTime> GetLastDailyClaimed(ulong userId)
-        {
-            var userInfo = await _userInfoService.GetOrCreateUserInfoAsync(userId);
-            return userInfo.LastDailyClaimed;
-        }
-
-        public async Task<int> GiveDailyReward(ulong userId)
-        {
-            var userInfo = await _userInfoService.GetOrCreateUserInfoAsync(userId);
-            userInfo.Currency += 1000;
-            userInfo.LastDailyClaimed = DateTime.UtcNow;
-            await _db.SaveChangesAsync();
-            return userInfo.Currency;
-        }
-
+        
         public async Task<CurrencyTransferResult> SendCurrency(ulong senderId, ulong receiverId, int amount)
         {
             if (amount <= 0)
@@ -78,4 +87,16 @@ namespace BotCore.Services
             return userInfo.Currency;
         }
     }
+    public enum DailyClaimStatus
+    {
+        Claimed,
+        AlreadyClaimed,
+        BalanceLimitExceeded
+    }
+    
+    public sealed record DailyClaimResult(
+        DailyClaimStatus Status,
+        int Balance,
+        DateTime LastClaimed
+    );
 }

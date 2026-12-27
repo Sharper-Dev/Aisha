@@ -36,7 +36,7 @@ namespace BotCore.Services
         public async Task<string> GeneratePrompt(TextChannel channel, User author, string prompt)
         {
             var pagination = new PaginationProperties<ulong>()
-            { 
+            {
                 BatchSize = config.MessageContextSize
             };
 
@@ -53,16 +53,16 @@ namespace BotCore.Services
                 {
                     var guildUser = m.Author as GuildUser;
                     var nickname = guildUser?.Nickname;
-            
+
                     var displayName = !string.IsNullOrWhiteSpace(nickname)
                         ? nickname
                         : m.Author.GlobalName;
-            
+
                     var authorLabel = !string.IsNullOrWhiteSpace(displayName) &&
                                       !string.Equals(displayName, m.Author.Username, StringComparison.OrdinalIgnoreCase)
                         ? $"{displayName} ({m.Author.Username})"
                         : m.Author.Username;
-            
+
                     return $"{authorLabel}: {m.Content}";
                 });
             string context = string.Join("\n", historyLines);

@@ -15,21 +15,28 @@ namespace BotCore.Modules
         [SubSlashCommand("daily", "Claim daily currency.")]
         public async Task GetDaily()
         {
-            var now = DateTime.UtcNow;
-            var lastDailyClaimed = await _currencyService.GetLastDailyClaimed(Context.User.Id);
-
-            if (!await _currencyService.CheckDaily(Context.User.Id))
+            var claimResult = await _currencyService.ClaimDailyRewardAsync(Context.User.Id);
+            
+            if (claimResult.Status == DailyClaimStatus.AlreadyClaimed)
             {
+                var lastDailyClaimed = claimResult.LastClaimed;
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
                 {
                     Content = messages.Format(Context.Interaction.UserLocale, "messages.currency.daily.already_claimed",
                         new Dictionary<string, object?> {
-                            ["remainingTime"] = (lastDailyClaimed.AddHours(24) - now).ToString(@"hh\:mm\:ss") })
+                            ["remainingTime"] = (lastDailyClaimed.AddHours(24) - DateTime.UtcNow).ToString(@"hh\:mm\:ss") })
                 }));
                 return;
             }
-            
-            var newBalance = await _currencyService.GiveDailyReward(Context.User.Id);
+            if (claimResult.Status == DailyClaimStatus.BalanceLimitExceeded)
+            {
+                await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
+                {
+                    Content = messages.Get(Context.Interaction.UserLocale, "messages.currency.send.error_balance_limit")
+                }));
+                return;
+            }
+            var newBalance = claimResult.Balance;
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
                 Content = messages.Format(Context.Interaction.UserLocale, "messages.currency.daily.success",
