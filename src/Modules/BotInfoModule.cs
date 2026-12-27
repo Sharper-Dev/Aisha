@@ -1,12 +1,13 @@
 using NetCord.Rest;
 using NetCord.Services.ApplicationCommands;
-using Microsoft.Data.Sqlite;
 using BotCore.Services;
+using BotCore.Database;
+using Microsoft.EntityFrameworkCore;
 
 namespace BotCore.Modules
 {
     [SlashCommand("bot", "About bot commands.")]
-    public class BotInfoModule(MessageLocalizationService messages) : ApplicationCommandModule<ApplicationCommandContext>
+    public class BotInfoModule(MessageLocalizationService messages, BotDatabase db) : ApplicationCommandModule<ApplicationCommandContext>
     {
         private static string FormatDbSize(long bytesSize)
         {
@@ -22,10 +23,9 @@ namespace BotCore.Modules
         {
             var botUser = Context.Client.Cache.User ?? await Context.Client.Rest.GetCurrentUserAsync();
             var botAvatar = botUser.GetAvatarUrl() ?? botUser.DefaultAvatarUrl;
-
-            var builder = new SqliteConnectionStringBuilder("Data Source=BotDb.db");
-            var pathDb = Path.GetFullPath(builder.DataSource);
-            var fileInfo = new FileInfo(pathDb);
+            var dataSource = db.Database.GetDbConnection().DataSource;
+            var dbSize = dataSource.Equals(":memory:", StringComparison.OrdinalIgnoreCase) ? "N/A" :
+            File.Exists(dataSource) ? FormatDbSize(new FileInfo(Path.GetFullPath(dataSource)).Length) : "N/A";
 
             var embed = new EmbedProperties()
             {
@@ -58,7 +58,7 @@ namespace BotCore.Modules
                     new()
                     {
                         Name = messages.Get(Context.Interaction.UserLocale, "messages.bot_info.db_size_field"),
-                        Value = FormatDbSize(fileInfo.Length)
+                        Value = dbSize
                     },
                 ]
             };
