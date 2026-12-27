@@ -1,21 +1,15 @@
 {
   "commands": {
-    "user info": {
-      "name": "Get user info"
-    },
-    "user avatar": {
-      "name": "Get user avatar"
-    },
-    "currency send": {
-      "name": "Send coins to this user"
-    },
+    "user info": { "name": "Get user info" },
+    "user avatar": { "name": "Get user avatar" },
+    "currency send": { "name": "Send coins to this user" },
     "ai": {
       "name": "ai",
       "description": "Explains how the AI works."
     },
     "user": {
       "name": "user",
-      "description": "User-related commands",
+      "description": "Commands related to users.",
       "subcommands": {
         "info": {
           "name": "info",
@@ -23,7 +17,7 @@
           "parameters": {
             "user": {
               "name": "user",
-              "description": "User to look up, can be a mention or ID."
+              "description": "User to consult (mention or ID)."
             }
           }
         },
@@ -33,7 +27,7 @@
           "parameters": {
             "user": {
               "name": "user",
-              "description": "User to get the avatar from, can be a mention or ID."
+              "description": "User to get the avatar from (mention or ID)."
             }
           }
         }
@@ -41,21 +35,15 @@
     },
     "bot": {
       "name": "bot",
-      "description": "Bot-related commands",
+      "description": "Commands related to the bot.",
       "subcommands": {
-        "info": {
-          "name": "info",
-          "description": "Gets bot information."
-        },
-        "status": {
-          "name": "status",
-          "description": "Gets the bot's status."
-        }
+        "info": { "name": "info", "description": "Gets bot information." },
+        "status": { "name": "status", "description": "Gets bot status." }
       }
     },
     "currency": {
       "name": "currency",
-      "description": "Economy-related commands.",
+      "description": "Commands related to the economy.",
       "subcommands": {
         "daily": {
           "name": "daily",
@@ -66,12 +54,12 @@
           "description": "Sends coins to a user.",
           "parameters": {
             "receiver": {
-              "name": "receiver",
-              "description": "User to receive the coins, can be a mention or ID."
+              "name": "recipient",
+              "description": "User to receive the coins (mention or ID)."
             },
             "amount": {
               "name": "amount",
-              "description": "Amount of coins to send."
+              "description": "Amount of coins to be sent."
             }
           }
         },
@@ -81,7 +69,7 @@
           "parameters": {
             "user": {
               "name": "user",
-              "description": "User to look up, can be a mention or ID."
+              "description": "User to consult (mention or ID)."
             }
           }
         }
@@ -105,18 +93,18 @@
     "user_info": {
       "title": "User information for {username}",
       "global_name_field": "Global Name:",
-      "global_name_undefined": "Not set",
+      "global_name_undefined": "Not defined",
       "username_field": "Username:",
-      "balance_field": "Star Balance:",
-      "balance_value": "{currency} stars",
+      "balance_field": "Balance:",
+      "balance_value": "{amount} coins",
       "id_field": "ID:",
       "created_at_field": "Account created on:",
       "error_fetch_failed": "Failed to create or retrieve user information."
     },
     "currency": {
       "daily": {
-        "success": "You claimed your daily coins! You received 1000 coins.\nYour new balance is: {newBalance}.",
-        "already_claimed": "You have already claimed your daily coins in the last 24 hours.\nYou can claim them again in {remainingTime} hours."
+        "success": "You have claimed {amount} daily coins! New balance: {balance}.",
+        "already_claimed": "You have already claimed your daily reward in the last 24 hours. Try again in {remainingTime}."
       },
       "send": {
         "success": "{senderName} sent {amount} coins to {receiverName}!",
@@ -124,18 +112,16 @@
         "dm_received": "You received {amount} coins from {senderName}.",
         "dm_received_mention": "You received {amount} coins from <@{senderId}>.",
         "error_prefix": "Error sending coins: {errorMessage}",
-        "error_bot_receiver": "You cannot send coins to a bot.",
-        "error_bot_receiver_context": "Sending coins to bots is not allowed.",
+        "error_bot_receiver": "Sending coins to bots is not allowed.",
         "error_invalid_amount": "Enter a whole number greater than zero.",
-        "error_amount_must_be_positive": "The amount must be greater than zero.",
-        "error_same_user": "Sender and receiver cannot be the same user.",
-        "error_insufficient_balance": "The sender does not have enough coins.",
+        "error_same_user": "The sender and receiver cannot be the same user.",
+        "error_insufficient_balance": "Insufficient balance to complete the transfer.",
         "modal_title": "Send coins to {receiverName}",
         "modal_amount_label": "Amount",
         "modal_amount_placeholder": "E.g.: 50"
       },
       "get": {
-        "success": "{name} has {currencyCount} coins!"
+        "success": "{name} has {amount} coins!"
       }
     },
     "gemini": {

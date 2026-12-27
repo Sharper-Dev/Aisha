@@ -1,11 +1,12 @@
 using NetCord.Rest;
 using NetCord.Services.ApplicationCommands;
 using Microsoft.Data.Sqlite;
+using BotCore.Services;
 
 namespace BotCore.Modules
 {
     [SlashCommand("bot", "About bot commands.")]
-    public class BotInfoModule : ApplicationCommandModule<ApplicationCommandContext>
+    public class BotInfoModule(MessageLocalizationService messages) : ApplicationCommandModule<ApplicationCommandContext>
     {
         private static string FormatDbSize(long bytesSize)
         {
@@ -28,7 +29,7 @@ namespace BotCore.Modules
 
             var embed = new EmbedProperties()
             {
-                Title = $"Informações do Bot",
+                Title = messages.Get(Context.Interaction.UserLocale, "messages.bot_info.title"),
                 Timestamp = DateTimeOffset.UtcNow,
                 Color = new(0xB036FF),
                 Footer = new()
@@ -41,22 +42,22 @@ namespace BotCore.Modules
                 [
                     new()
                     {
-                        Name = "Nome do Bot:",
+                        Name = messages.Get(Context.Interaction.UserLocale, "messages.bot_info.name_field"),
                         Value = botUser.Username,
                     },
                     new()
                     {
-                        Name = "ID do Bot:",
+                        Name = messages.Get(Context.Interaction.UserLocale, "messages.bot_info.id_field"),
                         Value = botUser.Id.ToString(),
                     },
                     new()
                     {
-                        Name = "Criador do Bot:",
+                        Name = messages.Get(Context.Interaction.UserLocale, "messages.bot_info.creator_field"),
                         Value = "<@!982801570259419178>",
                     },
                     new()
                     {
-                        Name = "Tamanho do Banco de Dados:",
+                        Name = messages.Get(Context.Interaction.UserLocale, "messages.bot_info.db_size_field"),
                         Value = FormatDbSize(fileInfo.Length)
                     },
                 ]
@@ -77,7 +78,7 @@ namespace BotCore.Modules
 
             var embed = new EmbedProperties()
             {
-                Title = $"Status do Bot",
+                Title = messages.Get(Context.Interaction.UserLocale, "messages.bot_status.title"),
                 Timestamp = DateTimeOffset.UtcNow,
                 Color = new(0xB036FF),
                 Footer = new()
@@ -90,12 +91,12 @@ namespace BotCore.Modules
                 [
                     new()
                     {
-                        Name = "Uptime:",
+                        Name = messages.Get(Context.Interaction.UserLocale, "messages.bot_status.uptime_field"),
                         Value = $"{(DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).ToString(@"dd\:hh\:mm\:ss")}",
                     },
                     new()
                     {
-                        Name = "Status:",
+                        Name = messages.Get(Context.Interaction.UserLocale, "messages.bot_status.status_field"),
                         Value = "Online",
                     },
                 ]

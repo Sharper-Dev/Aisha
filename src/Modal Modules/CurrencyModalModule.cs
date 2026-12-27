@@ -19,22 +19,22 @@ namespace BotCore.ModalModules
             {
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties()
                 {
-                    Content = "Digite um número inteiro maior que zero.",
+                    Content = messages.Get(Context.Interaction.UserLocale, "messages.currency.send.error_invalid_amount"),
                     Flags = MessageFlags.Ephemeral
                 }));
                 return;
             }
             try
             {
-                await currencyService.SendCurrency(Context.User.Id, targetId, amount);  
+                await currencyService.SendCurrency(Context.User.Id, targetId, amount);
             }
-            catch(Exception e)
+            catch (Exception)
             {
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties()
                 {
-                    Content = $"Falha no envio.",
+                    Content = $"Error",
                     Flags = MessageFlags.Ephemeral
-                }));  
+                }));
             }
             var reply = messages.Format(Context.Interaction.UserLocale, "messages.currency.send.success_mention",
                 new Dictionary<string, object?>
@@ -53,15 +53,21 @@ namespace BotCore.ModalModules
             try
             {
                 var dmChannel = await receiver.GetDMChannelAsync();
+                var dmReply = messages.Format(Context.Interaction.UserLocale, "messages.currency.send.dm_received_mention",
+                    new Dictionary<string, object?>
+                    {
+                        ["amount"] = amount,
+                        ["senderId"] = Context.User.Id
+                    });
                 await dmChannel.SendMessageAsync(new MessageProperties
                 {
-                    Content = $"Você recebeu {amount} de moeda de <@{Context.User.Id}>."
+                    Content = dmReply
                 });
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Não foi possível enviar DM para {receiver.Username}.\n{ex.Message}");
             }
-            }
+        }
     }
 }

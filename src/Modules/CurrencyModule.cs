@@ -7,7 +7,7 @@ using BotCore.Services;
 namespace BotCore.Modules
 {
     [SlashCommand("currency", "Get currency information.")]
-    public class CurrencyModule(CurrencyService currencyService) : ApplicationCommandModule<ApplicationCommandContext>
+    public class CurrencyModule(CurrencyService currencyService, MessageLocalizationService messages) : ApplicationCommandModule<ApplicationCommandContext>
     {
         private readonly CurrencyService _currencyService = currencyService;
 
@@ -21,7 +21,9 @@ namespace BotCore.Modules
             {
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
                 {
-                    Content = $"Você já reivindicou sua moeda diária nas últimas 24 horas.\nVocê poderá reivindicá-la novamente em {(lastDailyClaimed.AddHours(24) - now).ToString(@"hh\:mm\:ss")} horas."
+                    Content = messages.Format(Context.Interaction.UserLocale, "messages.currency.daily.already_claimed",
+                        new Dictionary<string, object?> {
+                            ["remainingTime"] = (lastDailyClaimed.AddHours(24) - now).ToString(@"hh\:mm\:ss") })
                 }));
                 return;
             }
@@ -29,7 +31,8 @@ namespace BotCore.Modules
             var newBalance = await _currencyService.GiveDailyReward(Context.User.Id);
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"Você reivindicou sua moeda diária! Você recebeu 1000 de moeda.\nSeu novo saldo é: {newBalance}."
+                Content = messages.Format(Context.Interaction.UserLocale, "messages.currency.daily.success",
+                    new Dictionary<string, object?> { ["amount"] = 1000, ["balance"] = newBalance })
             }));
         }
         
@@ -42,19 +45,19 @@ namespace BotCore.Modules
 
             try
             {
-                if (receiver.IsBot) throw new InvalidOperationException("You cannot send currency to a bot.");
+                if (receiver.IsBot) throw new InvalidOperationException(messages.Get(Context.Interaction.UserLocale, "messages.currency.send.error_bot_receiver"));
                 await _currencyService.SendCurrency(sender.Id, receiver.Id, amount);
 
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
                 {
-                    Content = $"{senderName} enviou {amount} de moeda para {receiverName}!"
+                    Content = messages.Format(Context.Interaction.UserLocale, "messages.currency.send.success", new Dictionary<string, object?> { ["sender"] = senderName, ["amount"] = amount, ["receiver"] = receiverName })
                 }));
             }
             catch (Exception ex)
             {
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
                 {
-                    Content = $"Erro ao enviar moeda: {ex.Message}"
+                    Content = messages.Format(Context.Interaction.UserLocale, "messages.currency.send.error_prefix", new Dictionary<string, object?> { ["errorMessage"] = ex.Message })
                 }));
                 return;
             }
@@ -64,7 +67,7 @@ namespace BotCore.Modules
                 var dmChannel = await receiver.GetDMChannelAsync();
                 await dmChannel.SendMessageAsync(new MessageProperties
                 {
-                    Content = $"Você recebeu {amount} de moeda de {senderName}."
+                    Content = messages.Format(Context.Interaction.UserLocale, "messages.currency.send.dm_received", new Dictionary<string, object?> { ["amount"] = amount, ["sender"] = senderName })
                 });
             }
             catch(Exception ex)
@@ -81,7 +84,7 @@ namespace BotCore.Modules
             var currencyCount = await _currencyService.GetUserCurrency(user.Id);
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"{name} tem {currencyCount} de moeda!"
+                Content = messages.Format(Context.Interaction.UserLocale, "messages.currency.get.success", new Dictionary<string, object?> { ["name"] = name, ["amount"] = currencyCount })
             }));
         }
         /*
@@ -93,7 +96,7 @@ namespace BotCore.Modules
             await _currencyService.SetUserCurrency(user.Id, amount);
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"A moeda foi definida para {amount}!"
+                Content = _messages.Format(Context.Interaction.UserLocale, "messages.currency.set", new Dictionary<string, object?> { ["amount"] = amount })
             }));
         }
         
@@ -107,7 +110,7 @@ namespace BotCore.Modules
 
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"{amount} de moeda foram adicionadas."
+                Content = _messages.Format(Context.Interaction.UserLocale, "messages.currency.add", new Dictionary<string, object?> { ["amount"] = amount })
             }));
         }
 
@@ -121,7 +124,7 @@ namespace BotCore.Modules
 
             await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
             {
-                Content = $"{amount} de moeda foram removidas."
+                Content = _messages.Format(Context.Interaction.UserLocale, "messages.currency.remove", new Dictionary<string, object?> { ["amount"] = amount })
             }));
         }
         */

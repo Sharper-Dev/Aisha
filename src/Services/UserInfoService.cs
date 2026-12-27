@@ -7,7 +7,7 @@ using NetCord;
 
 namespace BotCore.Services
 {
-    public class UserInfoService(BotDatabase _db)
+    public class UserInfoService(BotDatabase _db, MessageLocalizationService messages)
     {
         public async Task<UserInfo> GetOrCreateUserInfoAsync(ulong userId)
         {
@@ -38,13 +38,23 @@ namespace BotCore.Services
         {
             var botUser = context.Client.Cache.User ?? await context.Client.Rest.GetCurrentUserAsync();
             var userInfo = await GetOrCreateUserInfoAsync(user.Id);
-            var currency = userInfo.Currency;
             var userAvatar = user.GetAvatarUrl() ?? user.DefaultAvatarUrl;
             var botAvatar = botUser.GetAvatarUrl() ?? botUser.DefaultAvatarUrl;
+
+            var title = messages.Format(context.Interaction.UserLocale, "messages.user_info.title",
+                new Dictionary<string, object?>
+                {
+                    ["username"] = user.Username
+                });
+            var balance = messages.Format(context.Interaction.UserLocale, "messages.user_info.balance_value",
+                new Dictionary<string, object?>
+                {
+                    ["amount"] = userInfo.Currency
+                });
             
             return new EmbedProperties()
             {
-                Title = $"Informações do usuário {user.Username}",
+                Title = title,
                 Timestamp = DateTimeOffset.UtcNow,
                 Color = new(0xB036FF),
                 Footer = new()
@@ -57,27 +67,27 @@ namespace BotCore.Services
                 [
                     new()
                     {
-                        Name = "Nome Global:",
-                        Value = user.GlobalName ?? "Não definido",
+                        Name = messages.Get(context.Interaction.UserLocale, "messages.user_info.global_name_field"),
+                        Value = user.GlobalName ?? messages.Get(context.Interaction.UserLocale, "messages.user_info.global_name_undefined"),
                     },
                     new()
                     {
-                        Name = "Nome de usuário:",
+                        Name = messages.Get(context.Interaction.UserLocale, "messages.user_info.username_field"),
                         Value = user.Username,
                     },
                     new()
                     {
-                        Name = "Saldo de Estrelas:",
-                        Value = $"{currency} estrelas",
+                        Name = messages.Get(context.Interaction.UserLocale, "messages.user_info.balance_field"),
+                        Value = balance,
                     },
                     new()
                     {
-                        Name = "ID:",
+                        Name = messages.Get(context.Interaction.UserLocale, "messages.user_info.id_field"),
                         Value = user.Id.ToString(),
                     },
                     new()
                     {
-                        Name = "Conta criada em:",
+                        Name = messages.Get(context.Interaction.UserLocale, "messages.user_info.created_at_field"),
                         Value = user.CreatedAt.ToString("f"),
                     },
                 ],

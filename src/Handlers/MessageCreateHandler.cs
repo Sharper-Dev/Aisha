@@ -7,7 +7,7 @@ using BotCore.Services;
 
 namespace BotCore.Handlers
 {
-    public class MessageCreateHandler(GatewayClient client, GeminiService geminiService) : IMessageCreateGatewayHandler
+    public class MessageCreateHandler(GatewayClient client, GeminiService geminiService, MessageLocalizationService messages) : IMessageCreateGatewayHandler
     {
         public async ValueTask HandleAsync(Message message)
         {
@@ -34,9 +34,21 @@ namespace BotCore.Handlers
                 }
                 initialPrompt += filteredContent;
                 var prompt = await geminiService.GeneratePrompt(channel, message.Author, initialPrompt);
+                var content = await geminiService.GenerateResponse(prompt);
+
+                if (content == "null")
+                {
+                    await channel.SendMessageAsync(new MessageProperties
+                    {
+                        Content = messages.Get(message.Author.Locale, "messages.gemini.fallback_error"),
+                        MessageReference = MessageReferenceProperties.Reply(message.Id, false)
+                    });
+                    return;
+                }
+                
                 await channel.SendMessageAsync(new MessageProperties
                 {
-                    Content = await geminiService.GenerateResponse(prompt),
+                    Content = content,
                     MessageReference = MessageReferenceProperties.Reply(message.Id, false)
                 });
             }

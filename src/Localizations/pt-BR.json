@@ -46,7 +46,7 @@
       "description": "Comandos relacionados à economia.",
       "subcommands": {
         "daily": {
-          "name": "diario",
+          "name": "diaria",
           "description": "Resgata suas moedas diárias."
         },
         "send": {

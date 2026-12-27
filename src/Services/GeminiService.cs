@@ -27,7 +27,7 @@ namespace BotCore.Services
                         .Select(p => p.Text);
 
                     var text = partsText is null ? null : string.Concat(partsText);
-                    return text ?? "Não vou conseguir responder isso daí.";
+                    return text ?? "null";
                 }
                 catch (Exception e)
                 {
@@ -36,7 +36,7 @@ namespace BotCore.Services
                     Task.Delay(1000).Wait();
                 }
             }
-            return $"Não vou conseguir responder isso daí.";
+            return "null";
         }
 
         public async Task<string> GeneratePrompt(TextChannel channel, User author, string prompt)
