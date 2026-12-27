@@ -27,16 +27,28 @@ namespace BotCore.ModalModules
             }
             try
             {
-                await currencyService.SendCurrency(Context.User.Id, targetId, amount);
-            }
-            catch (Exception)
-            {
-                await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties()
+                var result = await currencyService.SendCurrency(Context.User.Id, targetId, amount);
+                if (result != CurrencyTransferResult.Success)
                 {
-                    Content = $"Error",
+                    await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
+                    {
+                        Content = GetTransferErrorMessage(result),
+                        Flags = MessageFlags.Ephemeral
+                    }));
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Currency transfer failed unexpectedly from {SenderId} to {ReceiverId}.", Context.User.Id, targetId);
+                await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
+                {
+                    Content = messages.Get(Context.Interaction.UserLocale, "messages.currency.send.error_generic"),
                     Flags = MessageFlags.Ephemeral
                 }));
+                return;
             }
+
             var reply = messages.Format(Context.Interaction.UserLocale, "messages.currency.send.success_mention",
                 new Dictionary<string, object?>
                 {
@@ -69,6 +81,20 @@ namespace BotCore.ModalModules
             {
                 logger.LogWarning(ex, "Could not send DM modal response to {ReceiverUsername}.", receiver.Username);
             }
+        }
+
+        private string GetTransferErrorMessage(CurrencyTransferResult result)
+        {
+            var localizationKey = result switch
+            {
+                CurrencyTransferResult.InvalidAmount => "messages.currency.send.error_invalid_amount",
+                CurrencyTransferResult.SameUser => "messages.currency.send.error_same_user",
+                CurrencyTransferResult.InsufficientBalance => "messages.currency.send.error_insufficient_balance",
+                CurrencyTransferResult.ReceiverBalanceLimitExceeded => "messages.currency.send.error_balance_limit",
+                _ => "messages.currency.send.error_generic"
+            };
+
+            return messages.Get(Context.Interaction.UserLocale, localizationKey);
         }
     }
 }

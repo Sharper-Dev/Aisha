@@ -1,4 +1,6 @@
 using BotCore.Database;
+using Microsoft.EntityFrameworkCore;
+using NetCord.Gateway;
 
 namespace BotCore.Services
 {
@@ -6,6 +8,8 @@ namespace BotCore.Services
     {
         public async Task SetUserCurrency(ulong userId, int currencyCount)
         {
+            if (currencyCount < 0) throw new ArgumentOutOfRangeException(nameof(currencyCount), "Currency cannot be negative.");
+
             var userInfo = await _userInfoService.GetOrCreateUserInfoAsync(userId);
             userInfo.Currency = currencyCount;
             await _db.SaveChangesAsync();
@@ -34,26 +38,37 @@ namespace BotCore.Services
             return userInfo.Currency;
         }
 
-        public async Task SendCurrency(ulong senderId, ulong receiverId, int amount)
+        public async Task<CurrencyTransferResult> SendCurrency(ulong senderId, ulong receiverId, int amount)
         {
             if (amount <= 0)
-            {
-                throw new ArgumentException("Amount must be greater than zero.", nameof(amount));
-            }
+                return CurrencyTransferResult.InvalidAmount;
+
             if (senderId == receiverId)
-            {
-                throw new InvalidOperationException("Sender and receiver cannot be the same user.");
-            }
-            
-            var sender = await _userInfoService.GetOrCreateUserInfoAsync(senderId);
-            var receiver = await _userInfoService.GetOrCreateUserInfoAsync(receiverId);
-            if (sender.Currency < amount)
-            {
-                throw new InvalidOperationException("Sender does not have enough currency.");
-            }
-            sender.Currency -= amount;
-            receiver.Currency += amount;
-            await _db.SaveChangesAsync();
+                return CurrencyTransferResult.SameUser;
+
+            await using var transaction = await _db.Database.BeginTransactionAsync();
+
+            await _userInfoService.GetOrCreateUserInfoAsync(senderId);
+            await _userInfoService.GetOrCreateUserInfoAsync(receiverId);
+
+            var debited = await _db.UserInfos
+                .Where(user => user.Id == senderId && user.Currency >= amount)
+                .ExecuteUpdateAsync(updates =>
+                    updates.SetProperty(user => user.Currency, user => user.Currency - amount));
+
+            if (debited != 1)
+                return CurrencyTransferResult.InsufficientBalance;
+
+            var credited = await _db.UserInfos
+                .Where(user => user.Id == receiverId && user.Currency <= int.MaxValue - amount)
+                .ExecuteUpdateAsync(updates =>
+                    updates.SetProperty(user => user.Currency, user => user.Currency + amount));
+
+            if (credited != 1)
+                return CurrencyTransferResult.ReceiverBalanceLimitExceeded;
+
+            await transaction.CommitAsync();
+            return CurrencyTransferResult.Success;
         }
 
         public async Task<int> GetUserCurrency(ulong userId)

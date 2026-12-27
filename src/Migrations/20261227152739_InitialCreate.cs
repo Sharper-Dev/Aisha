@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace BotCore.Migrations
+namespace Aisha.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration
@@ -16,7 +16,7 @@ namespace BotCore.Migrations
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "INTEGER", nullable: false),
-                    Stars = table.Column<int>(type: "INTEGER", nullable: false, defaultValue: 0),
+                    Currency = table.Column<int>(type: "INTEGER", nullable: false, defaultValue: 0),
                     LastDailyClaimed = table.Column<DateTime>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>

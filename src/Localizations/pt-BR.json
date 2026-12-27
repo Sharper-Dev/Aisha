@@ -116,6 +116,8 @@
         "error_invalid_amount": "Digite um número inteiro maior que zero.",
         "error_same_user": "O remetente e o destinatário não podem ser o mesmo usuário.",
         "error_insufficient_balance": "Saldo insuficiente para concluir a transferência.",
+        "error_balance_limit": "O saldo do destinatário ultrapassaria o limite permitido.",
+        "error_generic": "Não foi possível concluir a transferência. Tente novamente mais tarde.",
         "modal_title": "Enviar moedas para {receiverName}",
         "modal_amount_label": "Quantidade",
         "modal_amount_placeholder": "Ex: 50"

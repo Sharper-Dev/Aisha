@@ -116,6 +116,8 @@
         "error_invalid_amount": "Enter a whole number greater than zero.",
         "error_same_user": "The sender and receiver cannot be the same user.",
         "error_insufficient_balance": "Insufficient balance to complete the transfer.",
+        "error_balance_limit": "The recipient's balance would exceed the allowed limit.",
+        "error_generic": "The transfer could not be completed. Please try again later.",
         "modal_title": "Send coins to {receiverName}",
         "modal_amount_label": "Amount",
         "modal_amount_placeholder": "E.g.: 50"

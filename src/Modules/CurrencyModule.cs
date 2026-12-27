@@ -46,19 +46,36 @@ namespace BotCore.Modules
 
             try
             {
-                if (receiver.IsBot) throw new InvalidOperationException(messages.Get(Context.Interaction.UserLocale, "messages.currency.send.error_bot_receiver"));
-                await _currencyService.SendCurrency(sender.Id, receiver.Id, amount);
+                if (receiver.IsBot)
+                {
+                    await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
+                    {
+                        Content = messages.Get(Context.Interaction.UserLocale, "messages.currency.send.error_bot_receiver")
+                    }));
+                    return;
+                }
+
+                var result = await _currencyService.SendCurrency(sender.Id, receiver.Id, amount);
+                if (result != CurrencyTransferResult.Success)
+                {
+                    await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
+                    {
+                        Content = GetTransferErrorMessage(result)
+                    }));
+                    return;
+                }
 
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
                 {
-                    Content = messages.Format(Context.Interaction.UserLocale, "messages.currency.send.success", new Dictionary<string, object?> { ["sender"] = senderName, ["amount"] = amount, ["receiver"] = receiverName })
+                    Content = messages.Format(Context.Interaction.UserLocale, "messages.currency.send.success", new Dictionary<string, object?> { ["senderName"] = senderName, ["amount"] = amount, ["receiverName"] = receiverName })
                 }));
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, "Currency transfer failed unexpectedly from {SenderId} to {ReceiverId}.", sender.Id, receiver.Id);
                 await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties
                 {
-                    Content = messages.Format(Context.Interaction.UserLocale, "messages.currency.send.error_prefix", new Dictionary<string, object?> { ["errorMessage"] = ex.Message })
+                    Content = messages.Get(Context.Interaction.UserLocale, "messages.currency.send.error_generic")
                 }));
                 return;
             }
@@ -68,15 +85,34 @@ namespace BotCore.Modules
                 var dmChannel = await receiver.GetDMChannelAsync();
                 await dmChannel.SendMessageAsync(new MessageProperties
                 {
-                    Content = messages.Format(Context.Interaction.UserLocale, "messages.currency.send.dm_received", new Dictionary<string, object?> { ["amount"] = amount, ["sender"] = senderName })
+                    Content = messages.Format(Context.Interaction.UserLocale, "messages.currency.send.dm_received",
+                        new Dictionary<string, object?>
+                        {
+                            ["amount"] = amount,
+                            ["senderName"] = senderName
+                        })
                 });
             }
             catch(Exception ex)
             {
-                logger.LogWarning(ex, "Could not send DM to {ReceiverName}.", receiverName);
+                logger.LogWarning(ex, $"Could not send DM to {receiverName}.");
             }
         }
         
+        private string GetTransferErrorMessage(CurrencyTransferResult result)
+        {
+            var localizationKey = result switch
+            {
+                CurrencyTransferResult.InvalidAmount => "messages.currency.send.error_invalid_amount",
+                CurrencyTransferResult.SameUser => "messages.currency.send.error_same_user",
+                CurrencyTransferResult.InsufficientBalance => "messages.currency.send.error_insufficient_balance",
+                CurrencyTransferResult.ReceiverBalanceLimitExceeded => "messages.currency.send.error_balance_limit",
+                _ => "messages.currency.send.error_generic"
+            };
+
+            return messages.Get(Context.Interaction.UserLocale, localizationKey);
+        }
+
         [SubSlashCommand("get", "Gets currency count of a user.")]
         public async Task GetCurrency(User? user = null)
         {
