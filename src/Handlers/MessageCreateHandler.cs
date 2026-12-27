@@ -36,7 +36,7 @@ namespace BotCore.Handlers
                 var prompt = await geminiService.GeneratePrompt(channel, message.Author, initialPrompt);
                 var content = await geminiService.GenerateResponse(prompt);
 
-                if (content == "null")
+                if (string.IsNullOrWhiteSpace(content))
                 {
                     await channel.SendMessageAsync(new MessageProperties
                     {

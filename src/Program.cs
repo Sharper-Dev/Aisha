@@ -54,7 +54,6 @@ builder.Services.AddSingleton(sp =>
 builder.Services.AddScoped<CurrencyService>();
 builder.Services.AddScoped<UserInfoService>();
 
-
 var host = builder.Build();
 
 using (var scope = host.Services.CreateScope())

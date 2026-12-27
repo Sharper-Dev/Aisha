@@ -32,7 +32,14 @@ namespace BotCore.Configuration
             {
                 Temperature = Temperature,
                 MaxOutputTokens = MaxOutputTokens,
-                SystemInstruction = parts.Count > 0 ? new Content { Parts = parts } : null
+                SystemInstruction = parts.Count > 0 ? new Content { Parts = parts } : null,
+                HttpOptions = new HttpOptions
+                {
+                    RetryOptions = new HttpRetryOptions
+                    {
+                        Attempts = 3
+                    }
+                }
             };
             
         }

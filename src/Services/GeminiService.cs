@@ -8,36 +8,29 @@ namespace BotCore.Services
 {
     public class GeminiService(Client client, GeminiConfig config, ILogger<GeminiService> logger)
     {
-        public async Task<string> GenerateResponse(string prompt)
+        public async Task<string?> GenerateResponse(string prompt)
         {
-            int attempts = 0;
-            while (attempts < 3)
+            try
             {
-                try
-                {
-                    var response = await client.Models.GenerateContentAsync(
-                        model: config.Model,
-                        contents: prompt,
-                        config: config.GenerateConfig()
-                    );
-                    var candidate = response.Candidates?.FirstOrDefault();
-                    var finishReason = candidate?.FinishReason;
+                var response = await client.Models.GenerateContentAsync(
+                    model: config.Model,
+                    contents: prompt,
+                    config: config.GenerateConfig()
+                );
+                var candidate = response.Candidates?.FirstOrDefault();
 
-                    var partsText = candidate?.Content?.Parts?
-                        .Where(p => !string.IsNullOrWhiteSpace(p.Text))
-                        .Select(p => p.Text);
+                var partsText = candidate?.Content?.Parts?
+                    .Where(p => !string.IsNullOrWhiteSpace(p.Text))
+                    .Select(p => p.Text);
 
-                    var text = partsText is null ? null : string.Concat(partsText);
-                    return text ?? "null";
-                }
-                catch (Exception e)
-                {
-                    attempts++;
-                    logger.LogWarning(e, "Error generating Gemini content on attempt {Attempt}: {Message}", attempts, e.Message);
-                    await Task.Delay(1000);
-                }
+                var text = partsText is null ? null : string.Concat(partsText);
+                return text;
             }
-            return "null";
+            catch (HttpRequestException e)
+            {
+                logger.LogWarning(e, "Gemini request failed after SDK retries");
+            }
+            return null;
         }
 
         public async Task<string> GeneratePrompt(TextChannel channel, User author, string prompt)
