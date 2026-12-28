@@ -55,6 +55,19 @@ cd src
 dotnet run
 ```
 
+### Executando com Docker
+Na raiz do repositório, confirme que `src/gemini-config.json` existe e então construa e execute:
+```bash
+docker build -t aisha:local .
+docker run -d --name aisha --restart unless-stopped \
+  -e "Discord__Token=SEU_TOKEN_DO_BOT_DISCORD" \
+  -e "Gemini__Key=SUA_CHAVE_API_GEMINI" \
+  -e "Bot__OwnerId=SEU_ID_DE_USUARIO_DO_DISCORD" \
+  -v aisha-data:/data \
+  aisha:local
+```
+O banco fica no volume `aisha-data`. Para preservar os dados existentes, copie `src/BotDb.db` para esse volume antes da primeira execução. Reconstrua a imagem após alterar `gemini-config.json`.
+
 ---
 
 ## 📜 Referência de Comandos
